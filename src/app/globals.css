@@ -1,0 +1,92 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-base-950 text-gray-100 antialiased;
+    background-image:
+      radial-gradient(circle at 50% -10%, rgba(69, 211, 242, 0.18), transparent 55%),
+      radial-gradient(circle at 88% 108%, rgba(234, 184, 63, 0.08), transparent 45%);
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    background: rgba(69, 211, 242, 0.3);
+    color: #ffffff;
+  }
+}
+
+@layer components {
+  .card {
+    @apply relative rounded-2xl border border-base-600/60 bg-base-800/90 shadow-lg shadow-black/40 backdrop-blur-sm transition;
+  }
+
+  .card:hover {
+    @apply border-accent-500/30;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-xl bg-gold-gradient px-4 py-2.5 font-bold text-base-950 transition shadow-md shadow-accent-500/20 hover:shadow-accent-500/40 hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center rounded-xl border border-ocean-500/40 bg-base-800 px-4 py-2.5 font-medium text-gray-200 transition hover:border-ocean-400/70 hover:bg-base-700 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center justify-center rounded-xl bg-red-600 px-4 py-2.5 font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .input-field {
+    @apply w-full rounded-xl border border-base-600 bg-base-900 px-4 py-2.5 text-gray-100 placeholder-gray-500 outline-none transition focus:border-accent-500 focus:ring-1 focus:ring-accent-500;
+  }
+
+  .label-text {
+    @apply mb-1.5 block text-sm font-medium text-gray-300;
+  }
+
+  .brand-title {
+    @apply font-extrabold tracking-tight;
+  }
+
+  /* Landing page hero — whale backdrop legibility layers. */
+  .hero-scrim {
+    background:
+      radial-gradient(ellipse 75% 95% at 50% 50%, rgba(2, 8, 18, 0.70) 0%, rgba(2, 8, 18, 0.36) 46%, rgba(2, 8, 18, 0.84) 100%),
+      linear-gradient(180deg, rgba(2, 8, 18, 0.50) 0%, rgba(2, 8, 18, 0.05) 32%, rgba(2, 8, 18, 0.58) 100%);
+  }
+
+  .text-glow-ocean {
+    text-shadow:
+      0 2px 18px rgba(2, 8, 18, 0.85),
+      0 0 34px rgba(69, 211, 242, 0.45);
+  }
+
+  .text-glow-gold {
+    text-shadow:
+      0 2px 18px rgba(2, 8, 18, 0.85),
+      0 0 34px rgba(234, 184, 63, 0.38);
+  }
+}
+
+@keyframes navigation-loading {
+  0% {
+    transform: translateX(-120%);
+  }
+
+  50% {
+    transform: translateX(180%);
+  }
+
+  100% {
+    transform: translateX(420%);
+  }
+}
+
+.navigation-loading-bar {
+  animation: navigation-loading 1.1s ease-in-out infinite;
+}
