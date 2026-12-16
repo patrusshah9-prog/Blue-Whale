@@ -8,20 +8,28 @@ import type { Profile } from "@/types/database";
  * be spoofed by the browser.
  */
 export async function getCurrentProfile(): Promise<Profile | null> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Fails closed: any Supabase problem (missing env vars, network error)
+  // simply means "no logged-in profile" instead of crashing every page
+  // that renders the root layout.
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
 
-  if (!user) return null;
+    if (!user) return null;
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("user_id", user.id)
-    .single();
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("user_id", user.id)
+      .single();
 
-  return (profile as Profile) ?? null;
+    return (profile as Profile) ?? null;
+  } catch (error) {
+    console.error("[authz] getCurrentProfile failed:", error);
+    return null;
+  }
 }
 
 /**

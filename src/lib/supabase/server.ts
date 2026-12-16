@@ -1,5 +1,6 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { getSupabasePublicConfig, SUPABASE_ENV_HELP } from "@/lib/supabase/env";
 
 /**
  * Creates a Supabase client for Server Components, Route Handlers, and
@@ -8,10 +9,15 @@ import { cookies } from "next/headers";
  */
 export async function createClient() {
   const cookieStore = await cookies();
+  const { url, key, isConfigured } = getSupabasePublicConfig();
+
+  if (!isConfigured) {
+    throw new Error(`Supabase is not configured. ${SUPABASE_ENV_HELP}`);
+  }
 
   return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    url,
+    key,
     {
       cookies: {
         getAll() {

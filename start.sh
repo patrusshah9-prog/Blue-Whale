@@ -1,5 +1,5 @@
 #!/bin/bash
-# Start Jurassic Dollarland locally on http://localhost:3000
+# Start Blue Whale Casino locally on http://localhost:3000
 cd "$(dirname "$0")" || exit 1
 
 # If a server is already listening on 3000, just say so.
@@ -13,5 +13,5 @@ if [ ! -d ".next" ]; then
   npm run build || exit 1
 fi
 
-echo "Starting Jurassic Dollarland on http://localhost:3000 ..."
+echo "Starting Blue Whale Casino on http://localhost:3000 ..."
 exec npx next start -p 3000

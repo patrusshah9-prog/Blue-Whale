@@ -1,5 +1,6 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { getSupabasePublicConfig } from "@/lib/supabase/env";
 
 // Routes that require a logged-in customer (or admin) session.
 const PROTECTED_CUSTOMER_ROUTES = [
@@ -19,9 +20,20 @@ const PROTECTED_SUB_AGENT_ROUTES = ["/sub-agent/dashboard", "/sub-agent/offers"]
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
 
+  const { url, key, isConfigured } = getSupabasePublicConfig();
+
+  // If the Supabase env vars are not set on the host, NEVER let the
+  // middleware throw: an uncaught error here fails every single route with
+  // "MIDDLEWARE_INVOCATION_FAILED" (HTTP 500), even the static pages.
+  // Instead we skip the session refresh and still apply the simple
+  // "must be logged in" redirects.
+  if (!isConfigured) {
+    return guardRoutes(request, null);
+  }
+
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    url,
+    key,
     {
       cookies: {
         getAll() {
@@ -42,10 +54,32 @@ export async function middleware(request: NextRequest) {
 
   // IMPORTANT: this refreshes the session cookie so it doesn't expire
   // unexpectedly on the client. Do not remove.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  let user: { id: string } | null = null;
+  try {
+    const {
+      data: { user: authUser },
+    } = await supabase.auth.getUser();
+    user = authUser;
+  } catch (error) {
+    // Network hiccup or a wrong Supabase URL: treat the visitor as logged
+    // out instead of crashing the request.
+    console.error("[middleware] supabase.auth.getUser failed:", error);
+  }
 
+  const guarded = guardRoutes(request, user);
+  if (guarded) return guarded;
+
+  return response;
+}
+
+/**
+ * Applies the "must be logged in" redirects. Returns a redirect response
+ * when the visitor has to be sent to a login page, otherwise null.
+ */
+function guardRoutes(
+  request: NextRequest,
+  user: { id: string } | null
+): NextResponse | null {
   const path = request.nextUrl.pathname;
 
   const needsAuth = PROTECTED_CUSTOMER_ROUTES.some(
@@ -78,7 +112,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(redirectUrl);
   }
 
-  return response;
+  return null;
 }
 
 export const config = {

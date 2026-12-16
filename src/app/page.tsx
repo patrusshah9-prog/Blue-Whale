@@ -22,20 +22,42 @@ import {
 } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 
+type SocialLink = {
+  id: string;
+  platform_name: string;
+  url: string;
+  icon: string;
+  display_order: number;
+};
+
 export default async function HomePage() {
-  const supabase = await createClient();
+  // The landing page must always render, even if Supabase is temporarily
+  // unreachable or the env vars are missing on the host — the hero and
+  // static sections don't depend on the database.
+  let products: unknown = null;
+  let socialLinks: SocialLink[] | null = null;
 
-  const { data: products } = await supabase
-    .from("products")
-    .select("id, name, image_url, offer")
-    .eq("enabled", true)
-    .order("display_order", { ascending: true });
+  try {
+    const supabase = await createClient();
 
-  const { data: socialLinks } = await supabase
-    .from("social_links")
-    .select("id, platform_name, url, icon, display_order")
-    .eq("enabled", true)
-    .order("display_order", { ascending: true });
+    const [productsResult, socialResult] = await Promise.all([
+      supabase
+        .from("products")
+        .select("id, name, image_url, offer")
+        .eq("enabled", true)
+        .order("display_order", { ascending: true }),
+      supabase
+        .from("social_links")
+        .select("id, platform_name, url, icon, display_order")
+        .eq("enabled", true)
+        .order("display_order", { ascending: true }),
+    ]);
+
+    products = productsResult.data;
+    socialLinks = (socialResult.data as SocialLink[]) ?? null;
+  } catch (error) {
+    console.error("[home] could not load data from Supabase:", error);
+  }
 
   const list = (products as Product[]) ?? [];
 

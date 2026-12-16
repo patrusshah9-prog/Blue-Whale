@@ -1,14 +1,30 @@
 import { createClient } from "@/lib/supabase/server";
 
-export default async function GameLinksPage() {
+async function loadGameLinks() {
   const supabase = await createClient();
 
-  const { data: games, error } = await supabase
+  const { data, error } = await supabase
     .from("game_links")
     .select("id, name, description, image_url, game_url")
     .eq("enabled", true)
     .order("display_order", { ascending: true })
     .order("created_at", { ascending: false });
+
+  return { games: data ?? [], error };
+}
+
+export default async function GameLinksPage() {
+  let games: Awaited<ReturnType<typeof loadGameLinks>>["games"] = [];
+  let error: unknown = null;
+
+  try {
+    const result = await loadGameLinks();
+    games = result.games;
+    error = result.error;
+  } catch (err) {
+    console.error("[game-links] could not load game links:", err);
+    error = err;
+  }
 
   if (error) {
     return (
