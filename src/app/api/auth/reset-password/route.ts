@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getTransporter, getMailFrom, getSupportEmail } from "@/lib/mailer";
-import { resetPasswordEmail } from "@/lib/email-templates";
+import { resetPasswordEmail, setPasswordEmail } from "@/lib/email-templates";
 import { findUserByEmail } from "@/lib/auth-users";
 
 export const runtime = "nodejs";
@@ -64,7 +64,13 @@ export async function POST(request: Request) {
         (user.user_metadata?.display_name as string | undefined) ||
         email.split("@")[0];
 
-      const { subject, html, text } = resetPasswordEmail(username, resetUrl);
+      // Accounts that have never signed in (e.g. a freshly created admin
+      // login) get a friendly "set your password" email instead of the
+      // "you asked to reset" wording.
+      const template = user.last_sign_in_at
+        ? resetPasswordEmail(username, resetUrl)
+        : setPasswordEmail(username, resetUrl);
+      const { subject, html, text } = template;
       const info = await transporter.sendMail({
         from: getMailFrom(),
         to: email,

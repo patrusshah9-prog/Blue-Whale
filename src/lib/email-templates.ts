@@ -133,6 +133,37 @@ export function confirmSignupEmail(username: string, confirmUrl: string) {
   return { subject, html, text };
 }
 
+/**
+ * First-time password email for accounts that have never signed in
+ * (e.g. the owner's admin login created by the site operator).
+ */
+export function setPasswordEmail(username: string, setUrl: string) {
+  const name = username?.trim() || "there";
+  const intro = `Hi ${escapeHtml(name)}, your Blue Whale Casino account is ready. Tap the button below to choose your password, then sign in with your email address.`;
+  const subject = "Set your password — Blue Whale Casino";
+  const html = renderEmail({
+    preheader: "Choose your password to sign in to Blue Whale Casino.",
+    heading: "Welcome to Blue Whale Casino! 🐋",
+    intro,
+    buttonLabel: "Set my password",
+    buttonUrl: setUrl,
+    afterButton: "This link is personal to you — please don't forward it. If you weren't expecting this email, you can safely ignore it.",
+    footnote: "This account was created for bluewhaleslots.com.",
+  });
+  const text = [
+    `Welcome to Blue Whale Casino, ${name}!`,
+    "",
+    "Your account is ready. Open the link below to choose your password, then sign in with your email address:",
+    setUrl,
+    "",
+    "This link is personal to you — please don't forward it.",
+    "",
+    "Blue Whale Casino — bluewhaleslots.com",
+    `Support: ${getSupportEmail()}`,
+  ].join("\n");
+  return { subject, html, text };
+}
+
 export function resetPasswordEmail(username: string, resetUrl: string) {
   const name = username?.trim() || "there";
   const intro = `Hi ${escapeHtml(name)}, we received a request to reset the password for your Blue Whale Casino account. Tap the button below to choose a new password.`;
