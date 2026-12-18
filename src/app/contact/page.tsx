@@ -14,7 +14,16 @@ export default function ContactPage() {
             Messages
           </Link>{" "}feature to message our team directly.</p>
 
-<p>You can also reach us through our official contact links if you prefer.</p>
+<p>
+          You can also reach us through our official contact links if you prefer.
+          Email:{" "}
+          <a
+            href="mailto:admin@bluewhaleslots.com"
+            className="text-accent-400 hover:underline"
+          >
+            admin@bluewhaleslots.com
+          </a>
+        </p>
 
 <p>We’re always happy to help!
         </p>

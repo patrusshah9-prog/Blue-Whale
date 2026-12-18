@@ -21,7 +21,17 @@ export default function Footer() {
           <Link href="/terms" className="hover:text-gray-300">Terms</Link>
         </nav>
 
-        <p className="mt-3 text-xs text-gray-600">
+        <p className="mt-3 text-xs text-gray-500">
+          Email:{" "}
+          <a
+            href="mailto:admin@bluewhaleslots.com"
+            className="text-ocean-300 hover:underline"
+          >
+            admin@bluewhaleslots.com
+          </a>
+        </p>
+
+        <p className="mt-2 text-xs text-gray-600">
           © {new Date().getFullYear()} Blue Whale Casino. All rights reserved.
         </p>
       </div>
