@@ -35,11 +35,33 @@ export function getTransporter(): Transporter | null {
   return cachedTransporter;
 }
 
+/**
+ * Normalise the MAIL_FROM value. Hosting dashboards often store the value with
+ * the surrounding double quotes included ("Blue Whale Casino <admin@…>"),
+ * which nodemailer would mis-parse into a broken address, so strip them.
+ */
 export function getMailFrom(): string {
-  if (process.env.MAIL_FROM && process.env.MAIL_FROM.trim()) {
-    return process.env.MAIL_FROM.trim();
-  }
-  return `"Blue Whale Casino" <${process.env.SMTP_USER}>`;
+  const raw = (process.env.MAIL_FROM || "").trim();
+  const fallbackAddr = (process.env.SMTP_USER || "admin@bluewhaleslots.com").trim();
+
+  if (!raw) return `"Blue Whale Casino" <${fallbackAddr}>`;
+
+  // Pull out the address, wrapped in <> when present, otherwise bare.
+  const angled = raw.match(/<\s*([^<>\s]+@[^<>\s]+)\s*>/);
+  const bare = raw.match(/([^\s<>"']+@[^\s<>"']+)/);
+  const addr = (angled?.[1] || bare?.[1] || fallbackAddr).replace(/[>"'\s]+$/g, "");
+
+  // Everything that is not the address is the display name; strip stray
+  // quotes/backslashes that hosting dashboards tend to wrap around it.
+  const nameRaw = raw
+    .replace(/<[^>]*>/g, " ")
+    .replace(/["'\\]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  // If MAIL_FROM was only an address, there is no display name to reuse.
+  const name = nameRaw.includes("@") ? "" : nameRaw;
+
+  return name ? `"${name}" <${addr}>` : addr;
 }
 
 export function getSupportEmail(): string {
