@@ -9,10 +9,13 @@ export async function GET(request: NextRequest) {
   const token_hash = searchParams.get("token_hash");
   const type = searchParams.get("type") as EmailOtpType | null;
 
-  const redirectTo = new URL(
-  type === "email" ? "/login" : "/reset-password",
-  request.url
-);
+  // "recovery" links (forgot password) -> /reset-password.
+  // Everything else (signup confirmation, email change, magic link) -> /login.
+  const isRecovery = type === "recovery";
+  const successPath = isRecovery ? "/reset-password" : "/login?verified=1";
+  const errorPath = isRecovery
+    ? "/reset-password?error=invalid_or_expired"
+    : "/login?error=verification_failed";
 
   if (token_hash && type) {
     const supabase = await createClient();
@@ -23,15 +26,13 @@ export async function GET(request: NextRequest) {
     });
 
     if (error) {
-  console.error("VERIFY OTP ERROR:", error.message);
-}
+      console.error("VERIFY OTP ERROR:", error.message);
+    }
 
     if (!error) {
-      return NextResponse.redirect(redirectTo);
+      return NextResponse.redirect(new URL(successPath, request.url));
     }
   }
 
-  return NextResponse.redirect(
-    new URL("/reset-password?error=invalid_or_expired", request.url)
-  );
+  return NextResponse.redirect(new URL(errorPath, request.url));
 }

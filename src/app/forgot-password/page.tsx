@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/client";
 import { ErrorState, SuccessState } from "@/components/Feedback";
 
 export default function ForgotPasswordPage() {
@@ -10,23 +9,30 @@ export default function ForgotPasswordPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
-  const supabase = createClient();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     setLoading(true);
 
-    const redirectTo = `${window.location.origin}/reset-password`;
+    // Our own endpoint sends the branded Blue Whale Casino reset email
+    // (from admin@bluewhaleslots.com). It always answers the same way,
+    // whether or not an account exists for that email.
+    try {
+      const response = await fetch("/api/auth/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
 
-    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+      setLoading(false);
 
-    setLoading(false);
-
-    // Always show the same generic success message, whether or not the
-    // email actually exists — this avoids revealing which emails are
-    // registered.
-    if (error) {
+      if (!response.ok) {
+        setError("Something went wrong. Please try again in a moment.");
+        return;
+      }
+    } catch {
+      setLoading(false);
       setError("Something went wrong. Please try again in a moment.");
       return;
     }

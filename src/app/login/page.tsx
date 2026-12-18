@@ -4,7 +4,7 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { ErrorState, LoadingSpinner } from "@/components/Feedback";
+import { ErrorState, LoadingSpinner, SuccessState } from "@/components/Feedback";
 
 export default function LoginPage() {
   return (
@@ -110,6 +110,18 @@ function LoginPageInner() {
         <h1 className="mb-6 text-xl font-semibold text-gray-100">
           Log in
         </h1>
+
+        {searchParams.get("verified") === "1" && !error && (
+          <div className="mb-4">
+            <SuccessState message="Your email is verified. Welcome to Blue Whale Casino — log in below." />
+          </div>
+        )}
+
+        {searchParams.get("error") === "verification_failed" && !error && (
+          <div className="mb-4">
+            <ErrorState message="That verification link is invalid or has expired. Please log in, or sign up again to get a new link." />
+          </div>
+        )}
 
         {error && (
           <div className="mb-4">

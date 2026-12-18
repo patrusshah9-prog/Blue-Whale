@@ -50,42 +50,29 @@ export default function SignupPage() {
       return;
     }
 
-    // Create account
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: `${window.location.origin}/auth/confirm`,
-        data: {
-          username: cleanUsername,
-          display_name: cleanUsername,
-        },
-      },
-    });
+    // Create the account and send the branded Blue Whale Casino
+    // verification email (from admin@bluewhaleslots.com) via our own endpoint.
+    try {
+      const response = await fetch("/api/auth/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password, username: cleanUsername }),
+      });
+      const result = await response.json().catch(() => null);
 
-    setLoading(false);
+      setLoading(false);
 
-    if (error) {
-      const message = error.message.toLowerCase();
-
-      if (
-        message.includes("already registered") ||
-        message.includes("already exists") ||
-        message.includes("user already")
-      ) {
+      if (!response.ok || !result?.ok) {
         setError(
-          'This email is already registered. If you forgot your password, click "Forgot password?" on the login page to recover your account.'
+          result?.message ||
+            "Unable to create your account right now. Please try again."
         );
-      } else {
-        setError(error.message);
+        return;
       }
-
-      return;
-    }
-
-    if (data.user && data.user.identities?.length === 0) {
+    } catch {
+      setLoading(false);
       setError(
-        'This email is already registered. If you forgot your password, click "Forgot password?" on the login page to recover your account.'
+        "Unable to reach the server. Please check your connection and try again."
       );
       return;
     }
@@ -108,7 +95,7 @@ export default function SignupPage() {
 
         {success && (
           <div className="mb-4">
-            <SuccessState message="Account created! Please check your email INBOX/SPAM and click the verification link to activate your account." />
+            <SuccessState message="Account created! Please check your email INBOX/SPAM for a message from admin@bluewhaleslots.com and click the verification link to activate your account." />
           </div>
         )}
 
